@@ -2,6 +2,19 @@
 
 本文档处理 Spring 与 Spring Boot 项目中**特有的**重构场景。通用 Java 重构手法见 `refactoring-techniques.md`；本文档只补充 Spring 上下文带来的额外约束与机会。
 
+## 目录
+- [§分层架构与职责泄露](#分层架构与职责泄露)
+- [§@Service 上帝类拆分](#service-上帝类拆分)
+- [§@Transactional 边界](#transactional-边界)
+- [§Controller 瘦身](#controller-瘦身)
+- [§循环依赖处理](#循环依赖处理)
+- [§配置类 vs 业务类](#配置类-vs-业务类)
+- [§策略模式与 Spring 注入](#策略模式与-spring-注入)
+- [§MyBatis 重构注意事项](#mybatis-重构注意事项)
+- [§Spring Boot 配置重构](#spring-boot-配置重构)
+- [§速查：Spring 重构常用手法对应](#速查spring-重构常用手法对应)
+- [§与其他文档的衔接](#与其他文档的衔接)
+
 ---
 
 ## §分层架构与职责泄露

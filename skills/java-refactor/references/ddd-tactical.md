@@ -2,7 +2,19 @@
 
 本文档摘录 Eric Evans《领域驱动设计》中的**战术建模模式**，作为 Java 项目从"贫血模型"走向"充血模型"的重构指南。
 
-**定位**：本文档只处理**战术层面**（值对象、聚合、领域服务、Repository），不涉及战略设计（限界上下文、Context Map）。战略设计建议先用 `/req-reverse-eng` 与 `/gspec-specify` 等更上游的工具。
+**定位**：本文档只处理**战术层面**（值对象、聚合、领域服务、Repository），不涉及战略设计（限界上下文、Context Map）。战略设计建议先在需求与领域划分阶段完成边界对齐（如通过需求访谈或领域事件风暴），再进入本战术重构指南。
+
+## 目录
+- [§核心模式速查](#核心模式速查)
+- [§Value Object（值对象）](#value-object值对象)
+- [§Entity（实体）](#entity实体)
+- [§Aggregate（聚合）](#aggregate聚合)
+- [§Repository（资源库）](#repository资源库)
+- [§Domain Service vs Application Service](#domain-service-vs-application-service)
+- [§Domain Event（领域事件）](#domain-event领域事件)
+- [§贫血 → 充血 的重构路径](#贫血--充血-的重构路径)
+- [§过度设计警告](#过度设计警告)
+- [§与其他文档的衔接](#与其他文档的衔接)
 
 ---
 

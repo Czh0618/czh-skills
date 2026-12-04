@@ -1,1 +1,0 @@
-"""mydb CLI command groups."""

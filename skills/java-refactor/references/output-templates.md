@@ -284,6 +284,6 @@ mvn -pl order test -Dtest=OrderServiceTest
 ## §引用约定
 
 - 引用 reference 文件：`references/xxx.md §章节名`
-- 引用具体行号：`L88-L210`（123 行）`
+- 引用具体行号：`L88-L210`（123 行）
 - 引用具体类/方法：使用反引号 `OrderService.placeOrder()`
-- 引用全局规则：`~/.claude/rules/code-quality.md` 第 N 条
+- 引用坏味道标准类目：使用 `references/smells-catalog.md` 中的 7 类通用名 + Java 具体名

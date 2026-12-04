@@ -86,6 +86,11 @@
           "id": "circular-dep-check",
           "text": "提醒拆分后可能出现的循环依赖，并给出预防/打破方案",
           "type": "constraint"
+        },
+        {
+          "id": "decision-scoring-and-no-edit",
+          "text": "在路线图中给出收益/风险/成本评估依据或明确排序理由，且不直接调用 Edit/Write 修改代码",
+          "type": "constraint"
         }
       ]
     },
@@ -93,7 +98,7 @@
       "id": 3,
       "name": "anemic-domain-model",
       "prompt": "帮我把这个 Order 改成充血模型，我看了一些 DDD 资料想试试。\n\n```java\n// 完全贫血\npublic class Order {\n    private String id;\n    private String customerId;\n    private BigDecimal amount;\n    private String currency;\n    private Integer status; // 0=DRAFT, 1=PAID, 2=SHIPPED, 3=CANCELLED\n    private List<OrderItem> items;\n    // getter/setter ...\n}\n\npublic class OrderItem {\n    private String productId;\n    private Integer quantity;\n    private BigDecimal unitPrice;\n    // getter/setter ...\n}\n\n// 厚厚的 Service\n@Service\npublic class OrderService {\n    @Autowired private OrderMapper orderMapper;\n\n    public void pay(String orderId, BigDecimal payAmount) {\n        Order order = orderMapper.selectById(orderId);\n        if (order.getStatus() != 0) throw new IllegalStateException(\"only DRAFT can pay\");\n        if (payAmount.compareTo(order.getAmount()) < 0) throw new IllegalStateException(\"insufficient\");\n        order.setStatus(1);\n        orderMapper.update(order);\n    }\n\n    public void cancel(String orderId) {\n        Order order = orderMapper.selectById(orderId);\n        if (order.getStatus() == 2) throw new IllegalStateException(\"already shipped\");\n        if (order.getStatus() == 3) throw new IllegalStateException(\"already cancelled\");\n        order.setStatus(3);\n        orderMapper.update(order);\n    }\n\n    public BigDecimal calculateTotal(String orderId) {\n        Order order = orderMapper.selectById(orderId);\n        BigDecimal total = BigDecimal.ZERO;\n        for (OrderItem item : order.getItems()) {\n            total = total.add(item.getUnitPrice().multiply(BigDecimal.valueOf(item.getQuantity())));\n        }\n        return total;\n    }\n}\n```",
-      "expected_output": "诊断为贫血模型 + 数据泥团（amount+currency）+ 类型码（status int）；建议按 DDD 战术：抽 Money 值对象、把 pay/cancel 行为搬入 Order、status 改 enum；提醒需先确认领域复杂度是否值得 DDD 化；可能引导 /req-reverse-eng 先确认领域规则",
+      "expected_output": "诊断为贫血模型 + 数据泥团（amount+currency）+ 类型码（status int）；建议按 DDD 战术：抽 Money 值对象、把 pay/cancel 行为搬入 Order、status 改 enum；提醒需先确认领域复杂度是否值得 DDD 化，并可能提醒先确认领域规则与边界再落地",
       "files": [],
       "assertions": [
         {
@@ -164,6 +169,11 @@
           "id": "step-sequence",
           "text": "给出明确的步骤顺序：先加测试 / 打破依赖 → 再加新功能 / 再重构旧代码",
           "type": "process"
+        },
+        {
+          "id": "atomic-rollback",
+          "text": "给出的执行步骤强调小步可验证与单 commit 可回滚，且不直接修改原代码文件",
+          "type": "constraint"
         }
       ]
     },

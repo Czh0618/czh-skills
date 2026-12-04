@@ -6,6 +6,16 @@
 
 **核心原则**：在没有测试保护的代码上做重构是赌博。在动刀之前，必须先为它"装上安全网"——这就是**特征化测试（Characterization Test）**。
 
+## 目录
+- [§核心概念：Seam（接缝）](#核心概念seam接缝)
+- [§特征化测试（Characterization Test）](#特征化测试characterization-test)
+- [§依赖打破技术（Dependency-Breaking Techniques）](#依赖打破技术dependency-breaking-techniques)
+- [§应对策略](#应对策略)
+- [§决策流程](#决策流程)
+- [§常见反模式](#常见反模式)
+- [§与 Step 0 的衔接](#与-step-0-的衔接)
+- [§速查：手法 → Java 实现](#速查手法--java-实现)
+
 ---
 
 ## §核心概念：Seam（接缝）
