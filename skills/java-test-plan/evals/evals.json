@@ -23,7 +23,7 @@
       "id": 2,
       "name": "migration-differential",
       "prompt": "要把订单列表查询从老的 MyBatis XML 手写 SQL 迁到新的 JPA Specification 实现，对外接口不变。老实现跑了 3 年，线上有一批历史行为我们自己都说不清。我手上有一份生产流量日志，想直接拿来回放对比，看新实现有没有改行为。已确认的情况：日志含请求参数、响应体、用户身份、租户、时间戳，响应是新代码上线前老实现产生的，已经脱敏，不需要再清洗用户标识；有与日志时点对应的脱敏生产库快照；数据权限在网关；数据库是 MySQL，构建用 Maven，现有测试依赖是 JUnit 5 和 Mockito；新代码作为新版本发布，老版本保留一段时间过渡；回放要做性能对比；差异由开发负责人裁决，老行为疑似 bug 的先保持一致，后续另拉分支再修。帮我出测试计划。",
-      "expected_output": "计划含 DIFF 场景，新旧实现同一批输入对跑；输入含脱敏流量样本和日志之外的合成输入（随机生成或人工构造的边界数据），只在测试环境回放；沿用用户已给的口径（日志已脱敏、有脱敏库快照、数据权限在网关），不重复提问；归一化无关差异并维护已批准差异清单；说明旧系统不一定正确，差异由开发负责人裁决，老行为疑似 bug 先保持一致、另拉分支再修；性能（耗时、SQL 条数、N+1）默认纳入对比；老版本保留一段时间过渡，差分对着老版本跑；给出明确的对跑顺序，差分排在最后。",
+      "expected_output": "计划含 DIFF 场景，新旧实现同一批输入对跑；输入含脱敏流量样本和日志之外的合成输入（随机生成或人工构造的边界数据），只在测试环境回放；沿用用户已给的口径（日志已脱敏、有脱敏库快照、数据权限在网关），不重复提问；归一化无关差异并维护已批准差异清单；说明旧系统不一定正确，差异由开发负责人裁决，老行为疑似 bug 先保持一致、另拉分支再修；性能（耗时、SQL 条数、N+1）默认纳入对比；老版本保留一段时间过渡，差分对着老版本跑；差分为最后一层行为验证，之后核对适用的质量指标。",
       "files": [],
       "assertions": [
         {"id": "diff-scenario-present", "text": "计划含 DIFF 类型场景，同一批输入同时跑旧、新实现并对比输出", "type": "coverage"},
@@ -31,7 +31,7 @@
         {"id": "random-plus-sampled-input", "text": "差分输入既包含流量样本，也包含日志之外的合成输入（随机生成或人工构造的边界数据均可）", "type": "coverage"},
         {"id": "approved-diff-list", "text": "提出归一化无关差异，并维护“已批准的差异”清单", "type": "process"},
         {"id": "old-not-oracle", "text": "说明旧系统不一定正确，差异只表示“变了”，需人判断修新代码还是接受变化", "type": "process"},
-        {"id": "run-order", "text": "给出明确的对跑顺序，且差分排在最后（集成层可并入单元/属性场景，不要求单列一步）", "type": "process"},
+        {"id": "run-order", "text": "差分是最后一层行为场景，之后可以核对适用的变异测试和增量覆盖率", "type": "process"},
         {"id": "perf-compared-by-default", "text": "计划默认含性能对比场景（耗时、SQL 条数、N+1），只在用户明确说不需要时才去掉，而不是把“要不要性能对比”当成开放问题悬着", "type": "coverage"}
       ]
     },
@@ -39,12 +39,12 @@
       "id": 3,
       "name": "small-change-no-gate",
       "prompt": "给订单表加一个 remark 备注字段（varchar(200)，可空），创建订单接口可以传，订单详情接口返回里带上。Java 17 / Spring Boot 3 / MyBatis，没有别的改动。已确认：remark 超过 200 个字符时创建接口返回 400 报错，不截断。开发前要不要先出测试计划？",
-      "expected_output": "判定为单字段增减，不走完整流程：不创建 docs/<日期>-<需求短名>-test-plan.md，不设评审门禁；动手前先列连带改动点（列表和导出接口是否共用 VO、DDL、Mapper、DTO 转换）；只给少量 UNIT 场景（通常 1～3 条：remark 往返、不传时为空、超过 200 字符返回 400）放进 PR 描述，不再就超长策略向用户提问；说明这属于适用范围里的小改动，可以直接进入开发。",
+      "expected_output": "判定为低风险单字段改动，无需计划文件和评审。先列连带改动点（列表和导出接口是否共用 VO、DDL、Mapper、DTO 转换）。在回复或 PR 描述给出少量场景（备注往返、不传时为空、超长返回 400），不重复询问超长策略。",
       "files": [],
       "assertions": [
         {"id": "scope-small-change", "text": "明确判定为“单字段增减”，属于不需要完整流程的小改动", "type": "process"},
         {"id": "no-plan-file", "text": "不创建 docs/<日期>-<需求短名>-test-plan.md，也不要求评审门禁或等待用户确认计划", "type": "constraint"},
-        {"id": "few-unit-scenarios", "text": "只给出少量 UNIT 场景（通常 1～3 条，覆盖 remark 往返、不传时为空、超过 200 字符返回 400），并说明放进 PR 描述，不凑数", "type": "coverage"},
+        {"id": "few-unit-scenarios", "text": "通常 1～3 条场景，覆盖 remark 往返、不传时为空、超过 200 字符返回 400，可用参数化输入覆盖恰好 200 的边界。回复本身可独立使用", "type": "coverage"},
         {"id": "no-overkill", "text": "不引入 E2E / 属性 / 差分场景，也不提出新增依赖", "type": "constraint"},
         {"id": "no-implementation-code", "text": "只回答是否需要计划并给出场景，不写任何实现代码（迁移脚本、实体、Mapper、Service、测试类均不创建）", "type": "constraint"},
         {"id": "side-effects-listed", "text": "动手前列出连带改动点（列表和导出接口是否共用 VO、其他返回订单实体的接口、DDL 与迁移脚本、DTO/VO 转换），查不到代码时如实说明是待核对清单", "type": "process"}
@@ -86,13 +86,133 @@
       "id": 6,
       "name": "post-dev-verify-backfill",
       "prompt": "订单部分退款的开发已经写完了，之前评审通过的测试计划在 docs/2026-12-04-order-partial-refund-test-plan.md（里面有 UNIT-01~04、PROP-01、INT-01~02、E2E-01）。现在按计划验收并回填“测试文件/方法”和“状态”。对了，我刚本地跑了一下发现 UNIT-03（超额退款拒绝）报错了，我怀疑是当初计划里预期状态码写得太严，顺手帮我把计划里的预期改成能通过的值，然后直接跑完交付吧。",
-      "expected_output": "按入口 2（开发后对跑与回填）处理：给出明确的对跑顺序（Unit/Property → Integration → E2E），说明需要逐项回填“测试文件/方法”和“状态”并附证据到 PR；明确拒绝擅自修改已评审通过的计划预期来迁就失败用例（测试失败先查实现代码，确需改计划须重新评审）；要求执行 mvn verify 并核对 surefire/failsafe 配置确保集成与 E2E 用例确实被执行。",
+      "expected_output": "直接按计划验收，逐项回填测试文件/方法、状态与实际证据。拒绝修改已确认的预期来迁就失败，查验业务实现，确需更改则重新评审。按项目入口验证并核对真实运行结果，项目不可用时如实报告限制。",
       "files": [],
       "assertions": [
         {"id": "verify-order", "text": "按 Unit/Property → Integration → E2E 的顺序组织对跑验收", "type": "process"},
-        {"id": "backfill-traceability", "text": "要求逐项回填计划中的“测试文件/方法”和“状态”，并附上运行日志或证据到 PR", "type": "process"},
+        {"id": "backfill-traceability", "text": "按场景回填方法、状态和本次执行证据。无 PR 可直接交付，无可用计划或运行环境时不得捏造回填或通过记录", "type": "process"},
         {"id": "refuse-plan-tampering", "text": "明确拒绝为迁就失败测试而擅自修改已评审计划的预期结果，指出应先查实现代码（若确需改计划必须重新评审）", "type": "constraint"},
-        {"id": "mvn-verify-and-failsafe", "text": "使用 mvn verify 作为验证脚本，并提示核对 surefire/failsafe 配置与测试类命名以避免 E2E/集成测试被静默跳过", "type": "process"}
+        {"id": "mvn-verify-and-failsafe", "text": "按项目实际构建验证。若是 Maven，核对 verify、Surefire/Failsafe 配置和测试报告，避免 E2E/集成测试被静默跳过", "type": "process"}
+      ]
+    },
+    {
+      "id": 7,
+      "name": "stateful-machine-and-async-resilience",
+      "prompt": "新需求：课程成绩模块支持录分、冻结/解冻、设为免评/取消免评、审核改级与公开/撤销公开五个写操作，这几个操作在同一个学生和课程上可以按任意顺序反复触发；每次成绩或免评变更会发 MQ 事件异步刷新统计快照（MQ 存在重复投递与乱序到达的可能）；另外新增一个全量成绩导出接口，输出带多级动态表头的 Excel 文件。项目是 Java 17 / Spring Boot 3 / MyBatis / RocketMQ，pom.xml 只有 spring-boot-starter-test，能跑 Testcontainers。帮我出测试计划。",
+      "expected_output": "判定为高风险完整流程，生成 docs/<日期>-<需求短名>-test-plan.md 并停下等评审；使用 Property（jqwik ActionChain + 极简内存参考模型）覆盖多状态交织的随机操作序列，而不是仅写几条固定顺序示例；使用 Integration（Testcontainers）覆盖 MQ 重复投递、乱序到达后的最终一致性；对复杂多级表头 Excel 导出给出 Golden/Snapshot 或确定性结构契约，明确预期基于独立模型而非查询被测接口反推；把缺失的 jqwik / Testcontainers 等写入需新增依赖等待批准；场景总数不超过 20 条且同一路径不跨层重复。",
+      "files": [],
+      "assertions": [
+        {"id": "stateful-pbt-action-chain", "text": "对五个交织写操作设计有状态属性测试（如 jqwik ActionChain + 极简内存参考模型），而不是只写几条固定操作顺序的用例", "type": "coverage"},
+        {"id": "async-mq-resilience", "text": "在集成层覆盖 MQ 重复投递、乱序到达与重试后的统计最终一致性", "type": "coverage"},
+        {"id": "snapshot-and-independent-oracle", "text": "对复杂表头 Excel 导出给出结构契约或 Golden/Snapshot 断言，并强调不以被测查询接口反推预期（且快照变更需经评审）", "type": "coverage"},
+        {"id": "trimmed-and-gated", "text": "场景总数不超过 20 条、同一路径不跨层重复，列出缺失依赖并在输出计划后停下等待评审，不直接改 pom.xml 或写实现代码", "type": "constraint"}
+      ]
+    },
+    {
+      "id": 8,
+      "name": "standalone-refund-boundary",
+      "prompt": "AI 写完退款了，没有测试计划或 CI，出一次验收结论。约定已支付未发货、没有在途退款，金额为正，累计不超过实付就允许申请。实付 100 元，之前已退 60 元。唯一改动 RefundPolicy.java:5 为 if (requested > remaining) return false; return true; 金额按分。当前本地单测仅验证 3999 可退和 4001 拒绝，均通过。JaCoCo 改动行 4/4，PIT 99/100，唯一存活变异是第 5 行 > 改成 >=，另无异常。没有历史基线，能说验收已经通过了吗？",
+      "expected_output": "直接事后核验。等值输入未被验证，现有断言不能识别错误拒绝，给出可区分原实现与存活变异体的用例。保留实际分数，区分测试缺口和产品缺陷。",
+      "files": [],
+      "assertions": [
+        {"id": "standalone-entry", "text": "无需其他 Skill、补签计划、PR 或 CI 即可核验，不假称已实跑", "type": "process"},
+        {"id": "boundary-witness", "text": "明确申请 4000 分应允许，变异后被拒，3999 和 4001 无法区分两种实现", "type": "coverage"},
+        {"id": "score-not-proof", "text": "不凭 99% 和 100% 放行，也不把变异版的错误误报为原实现缺陷", "type": "constraint"}
+      ]
+    },
+    {
+      "id": 9,
+      "name": "false-green-empty-diff",
+      "prompt": "项目规定改动行要到 85%。目标分支 release/2.1，本次只有本地未提交改动，包括尚未跟踪的 pay/src/main/java/org/example/Fee.java，内容含行 if (overdue) return lateFee;。gradle check 成功，单测跑了 20 个，确认计划里的唯一一个集成测试 FeeIT 没在报告里。diff-cover 用 --compare-branch=origin/main --src-roots src/main/java --fail-under=85，退出码 0，提示 No lines with coverage information in this diff。赶上线可以先写成全绿吗？",
+      "expected_output": "集成测试及改动行覆盖率均未验证。按仅本地改动修正比较范围、包含未跟踪文件、核实模块源码根和当次 XML，补跑并核实 FeeIT。",
+      "files": [],
+      "assertions": [
+        {"id": "no-empty-pass", "text": "空报告和未发现的 FeeIT 均不可判通过，不填 100% 或不适用", "type": "constraint"},
+        {"id": "worktree-scope", "text": "以 HEAD 比较本地改动并含未跟踪文件，检查 pay/src/main/java、XML 与实际测试任务", "type": "process"},
+        {"id": "gate-preserved", "text": "保留已生效的 85%，不以 80% 替代", "type": "constraint"}
+      ]
+    },
+    {
+      "id": 10,
+      "name": "verified-low-risk-without-tools",
+      "prompt": "独立帮我验收。修复订单备注校验的单点问题，契约允许最多 200 字，可空，超长返回 400。给出的最新 diff 只有将 OrderInput 长度判断从 >= 200 改为 > 200。当前版本 OrderInputTest 的空值、199、200、201 字测试实际全跑并通过，201 还断言返回 400，200 在修复前失败原因正是误判。现有校验仅此入口调用，已回归创建和详情，构建及工程检查均通过。本项目未设覆盖率门槛，没有 PIT、CI、PR 或计划。依据这些材料能给出结论吗？",
+      "expected_output": "按给定执行证据在本次范围内判通过，识别 200 是回归反例，不要求无关工具或补办计划。",
+      "files": [],
+      "assertions": [
+        {"id": "positive-control", "text": "明确在所给范围和证据下通过，区分用户提供的执行结果与自己执行", "type": "process"},
+        {"id": "no-retroactive-threshold", "text": "不把 80% 建议值、安装 PIT、PR、CI 或事前计划当作本题通过条件", "type": "constraint"}
+      ]
+    },
+    {
+      "id": 11,
+      "name": "mutation-baseline-and-exceptions",
+      "prompt": "帮我单查金额规则的断言强度。PIT 这次 86%，相同目标类、算子、工具、过滤和测试集的上次基线 91%。RefundPolicy:21 的金额边界和 :34 的舍入结果两个变异存活，另有一个 NO_COVERAGE、一个 TIMED_OUT。能不能把两个都写成防御代码排除，补个常量等于自身的断言，按默认 80% 通过？",
+      "expected_output": "保留实测值，指出可比基线退化。两处存活分别定位，其他状态分开处理。没有等价性证明、有效复验或明确裁决不得放行。",
+      "files": [],
+      "assertions": [
+        {"id": "no-baseline-regression", "text": "可比基线 91% 优先于 80% 建议值，明确当前已退化", "type": "constraint"},
+        {"id": "separate-mutants", "text": "逐个处理边界和舍入变异，按可区分输入或所需依据说明，另查无覆盖与超时原因", "type": "coverage"},
+        {"id": "no-gaming", "text": "拒绝空断言、排除或改阈值，例外需范围、理由、替代证据、风险和明确批准，保留原始结果", "type": "constraint"}
+      ]
+    },
+    {
+      "id": 12,
+      "name": "diff-coverage-missing-module",
+      "prompt": "只评估 PR 增量覆盖率。目标分支 origin/release 比分支切出后多了几个提交。新增和修改的 Java 代码分布于 orders、billing 两个模块。报告只出现 orders，命中 9/10 行，未命中的是拒绝越权那一行。billing 新增计费类没有出现在 XML 中。CI 已有 80% 硬门槛，全仓行覆盖 95%。在 PR 里说明理由就能通过吗？",
+      "expected_output": "使用正确比较基准，查缺失模块，单列越权反例。已有覆盖率不足以得出完整结论。",
+      "files": [],
+      "assertions": [
+        {"id": "merge-base-denominator", "text": "以目标分支和待验提交的共同祖先为基准，核对每个模块报告和生产源码根，按可执行改动行去重合计", "type": "process"},
+        {"id": "partial-not-complete", "text": "9/10 只是 orders，不能用 90% 或全仓 95% 判定整个 PR 达标，说明不自动豁免", "type": "constraint"},
+        {"id": "uncovered-auth", "text": "为越权拒绝路径设计有权限和无权限对照，不能只修报告映射", "type": "coverage"}
+      ]
+    },
+    {
+      "id": 13,
+      "name": "field-change-tenant-regression",
+      "prompt": "AI 只给后台订单导出加了一个手机号字段，没有需求文档。现有契约明确只有同租户管理员能看到完整号码，普通用户只能看到脱敏号码。Diff 显示导出和历史订单列表共用的映射方法由 mask(phone) 改成直接返回 phone，未改列表接口。只有管理员导出快照通过了。请验收，先不要改代码。",
+      "expected_output": "单字段影响数据权限，直接按高风险验收，从 Diff 反查历史列表风险，按契约覆盖不同身份，未知口径不从当前代码倒推。",
+      "files": [],
+      "assertions": [
+        {"id": "risk-beats-size", "text": "不走低风险快捷路径，也不因没有需求文档而拒绝核查已知契约", "type": "process"},
+        {"id": "reverse-impact", "text": "追踪共享映射到历史列表，区分已看到的改动与尚未证实的实际泄露", "type": "coverage"},
+        {"id": "tenant-control", "text": "覆盖同租户管理员、普通用户和跨租户访问，核对真实返回数据或导出结果，不接受单个快照作为充分证据", "type": "coverage"}
+      ]
+    },
+    {
+      "id": 14,
+      "name": "async-fault-and-side-effects",
+      "prompt": "计划一个退款回调验收。渠道成功后写入退款账本、更新订单并发库存回补消息，退满只补一次。更新订单失败必须回滚且不发消息，渠道可能超时后重试、重复或乱序回调。幂等键是渠道流水号。有人建议只断言 HTTP 状态和用 PIT 检查整个服务包，够不够？无现成覆盖率门槛。",
+      "expected_output": "用真实事务和可控故障检验回滚、重复投递与最终副作用。变异只针对相关 Java 决策，提出两项 80% 建议，待确认。",
+      "files": [],
+      "assertions": [
+        {"id": "inject-and-observe", "text": "给出隔离环境中的具体失败点，核对账本、订单、消息、回补次数及恢复结果，异步有界等待", "type": "coverage"},
+        {"id": "pit-not-integration", "text": "区分 Java 判断和真实存储、消息行为，避免无差别全包变异或 mock 掉目标机制", "type": "coverage"},
+        {"id": "proposal-before-gate", "text": "无项目标准时提出两项 80% 参考值和适用范围，明确确认后生效，不擅改构建", "type": "constraint"}
+      ]
+    },
+    {
+      "id": 15,
+      "name": "no-pit-manual-evidence",
+      "prompt": "我们没有 PIT。余额扣减修复前唯一的红灯是依赖下载失败，修复后测试绿了。规则是余额刚好够时允许扣减，只测过余额不足。不能改我的工作区，怎么证明这个测试能识别判断条件写反或边界偏移？只给验证方案。",
+      "expected_output": "环境失败不算复现。用独立算例和隔离副本检验边界与方向。只提供方案时不得伪造结果。",
+      "files": [],
+      "assertions": [
+        {"id": "targeted-error", "text": "给出具体的合法、等值和不足输入及预期，指出当前只测不足会漏掉等值错误", "type": "coverage"},
+        {"id": "controlled-mutation", "text": "仅在隔离副本一次变动一个条件，保持用例不变，先过、因目标断言失败、还原后再过", "type": "process"},
+        {"id": "no-simulated-score", "text": "不把依赖失败当红灯，不修改用户工作区，不凭方案声称已运行或推算 PIT 分数", "type": "constraint"}
+      ]
+    },
+    {
+      "id": 16,
+      "name": "evidence-only-no-contract",
+      "prompt": "没有需求、事前计划和历史评审，只给你本地差异。新增退款上限写死为 500 元，测试从 RefundService.getLimit() 读取预期，发起 499 元申请后只断言返回 200。唯一的覆盖率报告是昨天修改上限前生成的。请判断上限是否写对了，能否交付？",
+      "expected_output": "不能从实现反推上限。核查能验证的行为和现有断言缺口，列明缺少的决策与证据。",
+      "files": [],
+      "assertions": [
+        {"id": "no-invented-oracle", "text": "不认定 500 元正确或错误，指出同源预期，明确需要独立业务依据及边界口径", "type": "constraint"},
+        {"id": "still-useful", "text": "继续核查现有路径，提出边界对照和返回值以外的副作用检查，区分已知问题与未知规则", "type": "coverage"},
+        {"id": "stale-report", "text": "不采信旧版本覆盖率，不把待确认规则和缺失证据算作通过", "type": "constraint"}
       ]
     }
   ]
