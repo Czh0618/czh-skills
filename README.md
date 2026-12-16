@@ -8,6 +8,7 @@
 |-------|------|---------|
 | [java-refactor](skills/java-refactor/) | Java 代码重构教练 — 基于 Fowler《重构》与 Martin《代码整洁之道》的系统化诊断 + 排序后的可执行重构步骤；含 Feathers 遗留代码、Effective Java、DDD 战术补充章节 | `/java-refactor` |
 | [java-test-plan](skills/java-test-plan/) | Java 后端测试计划与独立验收。开发前设计五类场景，开发后按实际变更核验业务逻辑与回归，支持有状态属性测试、PIT 和增量覆盖率，无事前计划也可使用 | `/java-test-plan` |
+| [api-self-test](skills/api-self-test/) | 研发自测清单后端 BFF API 自动执行规程。直连 dev 网关跑只读/隔离写侧 API、校验导出 Excel、联动只读 DB 与本地 K8s 日志取证，并自动回填结果 Excel | `/api-self-test` |
 | [ccgs-game-studio](skills/ccgs-game-studio/) | Claude Code Game Studios 插件安装入口；完整能力打包在 `plugins/ccgs-game-studio/` | `/ccgs-game-studio` |
 
 ## Plugins
